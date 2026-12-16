@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Danie z Fatatu</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff6ea; --card:#fff; --text:#33231a; --dim:#8c7767; --honey:#f28c3a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#15100c; --card:#221a14; --text:#f6ede2; --dim:#b3a08f; } }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); display:flex; justify-content:center; padding:24px 16px; }
+  main { max-width:420px; width:100%; background:var(--card); border-radius:28px; padding:28px 22px; box-shadow:0 6px 24px rgba(160,118,74,.18); text-align:center; }
+  h1 { margin:0 0 6px; font-size:24px; }
+  p { color:var(--dim); line-height:1.45; margin:8px 0; }
+  a.btn { display:block; margin:14px 0 6px; padding:15px; border-radius:18px; background:var(--honey); color:#fff; font-weight:800; font-size:17px; text-decoration:none; }
+  a.alt { display:block; margin:8px 0; padding:12px; border-radius:16px; background:rgba(242,140,58,.14); color:var(--honey); font-weight:700; text-decoration:none; }
+  textarea { width:100%; box-sizing:border-box; height:72px; border-radius:14px; border:1.5px solid rgba(140,119,103,.35); background:transparent; color:var(--text); padding:10px; font-size:12px; resize:none; }
+  small { color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🍽️ Danie z Fatatu</h1>
+  <p id="msg">Otwieram aplikację Fatatu…</p>
+  <a class="btn" id="open" href="#">Otwórz w Fatatu</a>
+  <a class="alt" href="https://github.com/dvrco/fatatu/releases/latest" id="get">Nie masz Fatatu? Pobierz aplikację</a>
+  <p><small>Gdyby przycisk nie zadziałał: skopiuj kod poniżej i wklej go w aplikacji w <b>Dania → Importuj danie</b>.</small></p>
+  <textarea id="code" readonly></textarea>
+  <p><small>Dane dania są tylko w tym linku — nie są nigdzie wysyłane ani zapisywane na serwerze.</small></p>
+</main>
+<script>
+(function () {
+  var payload = location.hash.replace(/^#/, "");
+  var ok = /^[A-Za-z0-9_-]{16,}$/.test(payload);
+  var open = document.getElementById("open");
+  if (!ok) {
+    document.getElementById("msg").textContent = "Ten link nie zawiera dania. Poproś o ponowne udostępnienie.";
+    open.style.display = "none";
+    document.getElementById("code").style.display = "none";
+    return;
+  }
+  var app = "fatatu://danie?d=" + payload;
+  var fallback = encodeURIComponent("https://github.com/dvrco/fatatu/releases/latest");
+  var android = /Android/i.test(navigator.userAgent);
+  // Android/Chrome: intent:// otwiera aplikację albo (gdy jej brak) stronę pobierania.
+  var target = android
+    ? "intent://danie?d=" + payload + "#Intent;scheme=fatatu;package=com.fatatu.app;S.browser_fallback_url=" + fallback + ";end"
+    : app;
+  open.href = target;
+  document.getElementById("code").value = app;
+  document.getElementById("msg").textContent = android
+    ? "Otwieram aplikację Fatatu…"
+    : "Otwórz ten link na telefonie z Androidem, na którym jest Fatatu.";
+  if (android) setTimeout(function () { location.href = target; }, 300);
+})();
+</script>
+</body>
+</html>
